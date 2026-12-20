@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<!--
+  FILE: templates/index.html
+  PURPOSE: The main clinic UI — what the doctor sees when they open the app.
+
+  HOW FLASK TEMPLATES WORK:
+    Flask looks for HTML files inside the /templates folder.
+    The {% raw %}{{ }}{% endraw %} and {% raw %}{% %}{% endraw %} syntax is Jinja2 — Flask's templating language.
+    Here we don't use much of it since data comes back via JavaScript/JSON.
+
+  STRUCTURE OF THIS PAGE:
+    1. Top navigation bar
+    2. Left column: patient input form (15 clinical fields)
+    3. Right column: results panel (shown after prediction)
+
+  The styling lives in static/styles.css
+  The prediction logic lives in static/app.js
+-->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GDM Risk Assessment — Clinic Portal</title>
+
+  <!-- Google Fonts: DM Sans for body, DM Mono for numbers -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+
+  <!-- Our own stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+
+  <!-- ================================================================
+     TOP NAVIGATION BAR
+================================================================ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-dot"></div>
+      <span class="brand-name">GDM Risk Assessment System</span>
+    </div>
+    <nav class="topbar-nav">
+      <a href="/" class="nav-link active">New Assessment</a>
+      <a href="/history" class="nav-link">Patient History</a>
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSdFdJjz0qAuVPbo1CZEyr_M-kkDcebDXnwWYaUw27xh2zXUQw/viewform?usp=header" target="_blank" class="nav-link support-btn">Customer Support</a>
+    </nav>
+    <div class="topbar-badge">Pakistani Population Model · v1.0</div>
+  </header>
+
+  <!-- ================================================================
+     MAIN PAGE CONTENT
+================================================================ -->
+  <main class="page">
+
+    <div class="page-header">
+      <h1>New Patient Assessment</h1>
+      <p>Enter clinical values below. Fields marked * are required. Others are optional — the model will estimate
+        missing values.</p>
+    </div>
+
+    <div class="layout">
+
+      <!-- ============================================================
+         LEFT COLUMN: PATIENT INPUT FORM
+    ============================================================ -->
+      <div class="form-column">
+        <div class="card">
+
+          <!-- Patient Name (optional, for records only) -->
+          <div class="card-section">
+            <p class="section-title">Patient Identifier <span class="optional-tag">optional</span></p>
+            <div class="form-row-single">
+              <div class="form-group">
+                <label for="patient_name">Patient name or ID <span class="unit">(for records only — not used in
+                    prediction)</span></label>
+                <input type="text" id="patient_name" placeholder="e.g. Patient A, MRN-1042 ...">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 1: Demographics & Obstetric -->
+          <div class="card-section">
+            <p class="section-title">Demographics &amp; Obstetric History</p>
+            <div class="form-grid-3">
+
+              <div class="form-group">
+                <label for="age">Age * <span class="unit">(years)</span></label>
+                <input type="number" id="age" placeholder="e.g. 28" min="15" max="55" step="1">
+              </div>
+
+              <div class="form-group">
+                <label for="pregnancies">No. of pregnancies *</label>
+                <input type="number" id="pregnancies" placeholder="e.g. 2" min="0" max="15" step="1">
+              </div>
+
+              <div class="form-group">
+                <label for="prev_gestations">Prev. gestational complications *</label>
+                <input type="number" id="prev_gestations" placeholder="e.g. 0" min="0" max="10" step="1">
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Section 2: Measurements -->
+          <div class="card-section">
+            <p class="section-title">Metabolic &amp; Physical Measurements</p>
+            <div class="form-grid-3">
+
+              <div class="form-group">
+                <label for="bmi">BMI * <span class="unit">(kg/m²)</span></label>
+                <input type="number" id="bmi" placeholder="e.g. 26.4" min="14" max="65" step="0.1">
+              </div>
+
+              <div class="form-group">
+                <label for="hemoglobin">Hemoglobin * <span class="unit">(g/dL)</span></label>
+                <input type="number" id="hemoglobin" placeholder="e.g. 11.5" min="5" max="20" step="0.1">
+              </div>
+
+              <div class="form-group">
+                <label for="dia_bp">Diastolic BP * <span class="unit">(mmHg)</span></label>
+                <input type="number" id="dia_bp" placeholder="e.g. 80" min="40" max="140" step="1">
+              </div>
+
+              <div class="form-group">
+                <label for="ogtt">OGTT <span class="unit">(mg/dL, 2-hr)</span></label>
+                <input type="number" id="ogtt" placeholder="Optional" min="50" max="400" step="0.1">
+              </div>
+
+              <div class="form-group">
+                <label for="sys_bp">Systolic BP <span class="unit">(mmHg)</span></label>
+                <input type="number" id="sys_bp" placeholder="Optional" min="70" max="230" step="1">
+              </div>
+
+              <div class="form-group">
+                <label for="hdl">HDL Cholesterol <span class="unit">(mg/dL)</span></label>
+                <input type="number" id="hdl" placeholder="Optional" min="10" max="120" step="0.1">
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Section 3: Clinical Risk Factors (Yes/No toggles) -->
+          <div class="card-section">
+            <p class="section-title">Clinical Risk Factors</p>
+            <div class="form-grid-2">
+
+              <div class="form-group">
+                <label>Family history of diabetes</label>
+                <div class="toggle-group">
+                  <input type="radio" name="family_history" id="fh_no" value="0" checked>
+                  <label for="fh_no">No</label>
+                  <input type="radio" name="family_history" id="fh_yes" value="1">
+                  <label for="fh_yes">Yes</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>PCOS diagnosis</label>
+                <div class="toggle-group">
+                  <input type="radio" name="pcos" id="pcos_no" value="0" checked>
+                  <label for="pcos_no">No</label>
+                  <input type="radio" name="pcos" id="pcos_yes" value="1">
+                  <label for="pcos_yes">Yes</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Prediabetes</label>
+                <div class="toggle-group">
+                  <input type="radio" name="prediabetes" id="pd_no" value="0" checked>
+                  <label for="pd_no">No</label>
+                  <input type="radio" name="prediabetes" id="pd_yes" value="1">
+                  <label for="pd_yes">Yes</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Sedentary lifestyle</label>
+                <div class="toggle-group">
+                  <input type="radio" name="sedentary" id="sed_no" value="0" checked>
+                  <label for="sed_no">No</label>
+                  <input type="radio" name="sedentary" id="sed_yes" value="1">
+                  <label for="sed_yes">Yes</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Unexplained prenatal loss</label>
+                <div class="toggle-group">
+                  <input type="radio" name="prenatal_loss" id="pl_no" value="0" checked>
+                  <label for="pl_no">No</label>
+                  <input type="radio" name="prenatal_loss" id="pl_yes" value="1">
+                  <label for="pl_yes">Yes</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Large child / birth defect</label>
+                <div class="toggle-group">
+                  <input type="radio" name="large_child" id="lc_no" value="0" checked>
+                  <label for="lc_no">No</label>
+                  <input type="radio" name="large_child" id="lc_yes" value="1">
+                  <label for="lc_yes">Yes</label>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <div class="card-section" style="padding-bottom: 20px;">
+            <button class="btn-predict" id="predictBtn" onclick="runPrediction()">
+              <span id="btnText">Calculate GDM Risk</span>
+              <svg id="btnSpinner" class="spinner-icon" viewBox="0 0 24 24" fill="none" style="display:none">
+                <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3" />
+                <path d="M12 2a10 10 0 0 1 10 10" stroke="white" stroke-width="3" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button class="btn-clear" onclick="clearForm()">Clear all fields</button>
+            <div class="error-banner" id="errorBanner"></div>
+          </div>
+
+        </div><!-- /card -->
+      </div><!-- /form-column -->
+
+
+      <!-- ============================================================
+         RIGHT COLUMN: RESULTS PANEL
+    ============================================================ -->
+      <div class="result-column">
+        <div class="card result-card" id="resultCard">
+
+          <!-- State 1: Waiting (shown before prediction) -->
+          <div class="waiting-state" id="waitingState">
+            <div class="waiting-icon">
+              <svg viewBox="0 0 48 48" fill="none" width="32" height="32">
+                <circle cx="24" cy="24" r="20" stroke="#1B4FD8" stroke-width="2" fill="#E8EFFE" />
+                <path d="M24 14v10l6 4" stroke="#1B4FD8" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <p class="waiting-title">Awaiting patient data</p>
+            <p class="waiting-sub">Complete the form and press<br><strong>Calculate GDM Risk</strong></p>
+          </div>
+
+          <!-- State 2: Result (shown after prediction) -->
+          <div class="result-state" id="resultState" style="display:none">
+
+            <!-- Probability header -->
+            <div class="result-header" id="resultHeader">
+              <div class="result-meta">
+                <span class="risk-badge" id="riskBadge"></span>
+                <span class="result-time" id="resultTime"></span>
+              </div>
+              <div class="probability-number" id="probNumber">—</div>
+              <div class="probability-label">GDM Probability</div>
+              <div class="prob-track">
+                <div class="prob-fill" id="probFill"></div>
+              </div>
+              <div class="zone-row">
+                <span>0%</span><span>30% Low</span><span>60% Mod.</span><span>100%</span>
+              </div>
+            </div>
+
+            <!-- Advice box -->
+            <div class="advice-box" id="adviceBox"></div>
+
+            <!-- Model consensus -->
+            <div class="breakdown-section">
+              <div class="breakdown-title">Model consensus</div>
+              <div id="modelRows"></div>
+            </div>
+
+            <!-- Risk flags -->
+            <div class="flags-section">
+              <div class="breakdown-title">Clinical risk flags</div>
+              <div class="flags-grid" id="flagsGrid"></div>
+            </div>
+
+            <!-- New patient button -->
+            <div class="result-footer">
+              <button class="btn-clear" onclick="clearForm()">Assess new patient</button>
+            </div>
+
+          </div><!-- /result-state -->
+        </div><!-- /result-card -->
+      </div><!-- /result-column -->
+
+    </div><!-- /layout -->
+
+    </div><!-- /layout -->
+
+    <!-- ================================================================
+       DEV EDGE TECHNOLOGIES FOOTER
+    ================================================================ -->
+    <footer class="det-footer">
+      <div class="det-footer-brand">
+        <img src="{{ url_for('static', filename='assets/DET logo.png') }}" alt="Dev Edge Technologies Logo"
+          class="det-logo">
+        <span class="det-footer-text">Developed by DEV EDGE Technologies</span>
+      </div>
+      <div class="det-social-links">
+        <a href="https://youtube.com/@devedgetechnologies?si=hcewkzznwYHMy2ec" target="_blank"
+          class="det-social-link youtube">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.107C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.388.511a3.003 3.003 0 0 0-2.11 2.107C0 8.053 0 12 0 12s0 3.947.502 5.837a3.003 3.003 0 0 0 2.11 2.107c1.883.511 9.388.511 9.388.511s7.505 0 9.388-.511a3.003 3.003 0 0 0 2.11-2.107C24 15.947 24 12 24 12s0-3.947-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+          </svg>
+          YouTube
+        </a>
+        <a href="https://www.linkedin.com/company/dev-edge-technologies/" target="_blank"
+          class="det-social-link linkedin">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+          </svg>
+          LinkedIn
+        </a>
+        <a href="https://whatsapp.com/channel/0029VasUVrnF1YlbGamCjq1v" target="_blank"
+          class="det-social-link whatsapp">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.739-1.446L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.863-9.755.002-2.607-1.002-5.059-2.826-6.889s-4.3-2.838-6.917-2.839c-5.442 0-9.866 4.372-9.87 9.76-.002 2.042.547 4.039 1.584 5.82l-.475 1.737 1.792-.47c1.7.928 3.18 1.402 4.029 1.402zm8.995-6.175c-.266-.134-1.579-.78-1.823-.867-.243-.088-.419-.133-.596.133-.176.265-.685.867-.839 1.044-.156.177-.311.198-.577.065-.266-.134-1.122-.415-2.138-1.325-.79-.706-1.324-1.58-1.48-1.846-.155-.266-.017-.41.117-.543.12-.12.266-.31.399-.465.133-.155.177-.265.266-.442.088-.176.044-.331-.022-.464-.067-.133-.596-1.439-.817-1.97-.215-.518-.432-.448-.596-.456-.153-.008-.33-.008-.508-.008-.177 0-.465.066-.708.331-.243.265-.929.907-.929 2.21 0 1.302.946 2.562 1.079 2.739.133.177 1.861 2.842 4.508 3.982.63.272 1.12.435 1.503.556.633.201 1.21.173 1.666.105.508-.076 1.579-.646 1.801-1.239.222-.593.222-1.103.155-1.21-.067-.105-.244-.171-.51-.304z" />
+          </svg>
+          WhatsApp
+        </a>
+      </div>
+      <div class="det-disclaimer">
+        GDM Risk Assessment System &middot; Pakistani Population Adaptation &middot;
+        For clinical decision support only &mdash; not a substitute for professional medical judgement.
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Floating Customer Support Button -->
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSdFdJjz0qAuVPbo1CZEyr_M-kkDcebDXnwWYaUw27xh2zXUQw/viewform?usp=header" target="_blank" class="floating-support-btn">
+    <svg class="floating-support-icon" viewBox="0 0 24 24">
+      <path d="M12 2C6.477 2 2 6.477 2 12c0 1.892.524 3.662 1.434 5.18L2.057 22l4.986-1.377C8.423 21.493 10.155 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/>
+    </svg>
+    Customer Support
+  </a>
+
+  <!-- Our JavaScript — loaded at the bottom so the page renders first -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+
+</html>

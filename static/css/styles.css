@@ -1,0 +1,1005 @@
+/*
+  FILE: static/styles.css
+  PURPOSE: All visual styling for the GDM Clinic app.
+           Blue, Yellow, White colour scheme — clean and clinical.
+
+  HOW CSS VARIABLES WORK:
+    We define all colours once at the top inside :root {}
+    Then use them everywhere as var(--name).
+    To change the colour scheme, you only need to edit the :root section.
+
+  SECTIONS:
+    1. Design tokens (colours, spacing, fonts)
+    2. Reset and base styles
+    3. Top navigation bar
+    4. Page layout
+    5. Cards and sections
+    6. Form elements
+    7. Toggle buttons (Yes/No)
+    8. Action buttons
+    9. Results panel
+    10. History page
+    11. Responsive (mobile/tablet)
+*/
+
+
+/* ==========================================================================
+   1. DESIGN TOKENS
+   ========================================================================== */
+
+:root {
+  /* Core colours */
+  --blue-deep:    #0D2A8A;
+  --blue-main:    #1B4FD8;
+  --blue-mid:     #4370E8;
+  --blue-light:   #E8EFFE;
+  --blue-pale:    #F0F4FD;
+
+  --yellow-main:  #F5C200;
+  --yellow-pale:  #FFFBEA;
+  --yellow-text:  #7A5C00;
+
+  --white:        #FFFFFF;
+  --ink:          #0D1B3E;
+  --ink-muted:    #4A5578;
+  --ink-faint:    #8B95B0;
+
+  --border:       #D5DCEF;
+  --surface:      #F4F6FC;
+
+  --red-soft:     #FFF0F0;
+  --red-text:     #C0392B;
+  --green-soft:   #F0FFF6;
+  --green-text:   #1A6B3C;
+
+  /* Spacing */
+  --space-xs:  6px;
+  --space-sm:  10px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
+
+  /* Corners */
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  16px;
+
+  /* Transitions */
+  --trans-fast: 0.12s ease;
+  --trans-mid:  0.22s ease;
+}
+
+
+/* ==========================================================================
+   2. RESET AND BASE
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { font-size: 14px; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Mono font for numbers, IDs, timestamps */
+.mono {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+}
+
+
+/* ==========================================================================
+   3. TOP NAVIGATION BAR
+   ========================================================================== */
+
+.topbar {
+  background: var(--blue-main);
+  height: 60px;
+  padding: 0 var(--space-xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 16px;
+  box-shadow: 0 2px 10px rgba(13, 42, 138, 0.15);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* The small yellow dot next to the brand name */
+.brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow-main);
+  flex-shrink: 0;
+}
+
+.brand-name {
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-link {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  transition: background var(--trans-fast), color var(--trans-fast);
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+}
+
+.nav-link.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: white;
+}
+
+.topbar-badge {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 99px;
+  letter-spacing: 0.2px;
+  flex-shrink: 0;
+}
+
+/* Customer Support Highlight Buttons */
+.nav-link.support-btn {
+  background: var(--yellow-main);
+  color: var(--blue-deep) !important;
+  font-weight: 600;
+  margin-left: 8px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 6px rgba(245, 194, 0, 0.3);
+  transition: background var(--trans-fast), transform var(--trans-fast), box-shadow var(--trans-fast);
+}
+
+.nav-link.support-btn:hover {
+  background: #ffdb3b !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(245, 194, 0, 0.4);
+}
+
+.floating-support-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--blue-main);
+  color: white;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 99px;
+  box-shadow: 0 4px 16px rgba(27, 79, 216, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 999;
+  transition: transform var(--trans-mid), background var(--trans-mid), box-shadow var(--trans-mid);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.floating-support-btn:hover {
+  background: var(--blue-deep);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(13, 42, 138, 0.4);
+  color: white;
+}
+
+.floating-support-icon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+@media print {
+  .floating-support-btn, .nav-link.support-btn {
+    display: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   4. PAGE LAYOUT
+   ========================================================================== */
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg) 80px;
+}
+
+.page-header {
+  margin-bottom: var(--space-lg);
+}
+
+.page-header h1 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.4px;
+}
+
+.page-header p {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 5px;
+  max-width: 580px;
+}
+
+/* Two-column layout: form on left, results on right */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.form-column { min-width: 0; }
+
+/* The results panel sticks to the top as you scroll the long form */
+.result-column {
+  position: sticky;
+  top: 70px;
+}
+
+.page-footer {
+  margin-top: 48px;
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-faint);
+  line-height: 1.7;
+}
+
+
+/* ==========================================================================
+   5. CARDS AND SECTIONS
+   ========================================================================== */
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(13, 27, 62, 0.04);
+}
+
+/* Each subsection inside the form card */
+.card-section {
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--border);
+}
+
+.card-section:last-child {
+  border-bottom: none;
+}
+
+/* Blue section label above each group of fields */
+.section-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--blue-main);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.optional-tag {
+  background: var(--blue-light);
+  color: var(--blue-mid);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 99px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+
+/* ==========================================================================
+   6. FORM ELEMENTS
+   ========================================================================== */
+
+/* 3-column grid for numeric inputs */
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+/* 2-column grid for yes/no toggles */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.form-row-single { max-width: 340px; }
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Field label */
+label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  letter-spacing: 0.1px;
+  cursor: default;
+  user-select: none;
+}
+
+/* Unit hint in label (e.g. "kg/m²") */
+label .unit {
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+/* Number and text inputs */
+input[type="number"],
+input[type="text"] {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--white);
+  width: 100%;
+  transition: border-color var(--trans-fast), box-shadow var(--trans-fast);
+  -moz-appearance: textfield;    /* Firefox: hide spinners */
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;      /* Chrome/Safari: hide spinners */
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--blue-main);
+  box-shadow: 0 0 0 3px rgba(27, 79, 216, 0.10);
+}
+
+input::placeholder {
+  color: var(--ink-faint);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+}
+
+
+/* ==========================================================================
+   7. TOGGLE BUTTONS (Yes / No)
+   ========================================================================== */
+
+.toggle-group {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  height: 42px;
+}
+
+/* Hide the actual radio button — we style the label instead */
+.toggle-group input[type="radio"] {
+  display: none;
+}
+
+.toggle-group label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  letter-spacing: 0.2px;
+  transition: background var(--trans-fast), color var(--trans-fast);
+  border-radius: 0;
+  margin: 0;
+  user-select: none;
+}
+
+/* The two labels are separated by a thin divider */
+.toggle-group label:first-of-type {
+  border-right: 1px solid var(--border);
+}
+
+/* Active (selected) state */
+.toggle-group input[type="radio"]:checked + label {
+  background: var(--blue-main);
+  color: white;
+}
+
+.toggle-group label:hover {
+  background: var(--blue-light);
+  color: var(--blue-main);
+}
+
+/* Keep blue background on hover when already selected */
+.toggle-group input[type="radio"]:checked + label:hover {
+  background: var(--blue-deep);
+}
+
+
+/* ==========================================================================
+   8. ACTION BUTTONS
+   ========================================================================== */
+
+.btn-predict {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 50px;
+  background: var(--blue-main);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.1px;
+  transition: background var(--trans-fast), transform var(--trans-fast), box-shadow var(--trans-fast);
+  box-shadow: 0 4px 12px rgba(27, 79, 216, 0.2);
+  margin-top: 4px;
+}
+
+.btn-predict:hover   { background: var(--blue-deep); box-shadow: 0 6px 16px rgba(27, 79, 216, 0.3); }
+.btn-predict:active  { transform: scale(0.99); box-shadow: 0 2px 8px rgba(27, 79, 216, 0.2); }
+.btn-predict:disabled {
+  background: var(--ink-faint);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-clear {
+  width: 100%;
+  height: 42px;
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: background var(--trans-fast), color var(--trans-fast);
+}
+
+.btn-clear:hover { background: var(--surface); }
+
+/* Spinning loader icon inside the predict button */
+.spinner-icon {
+  width: 18px;
+  height: 18px;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Error message banner */
+.error-banner {
+  display: none;
+  background: var(--red-soft);
+  color: var(--red-text);
+  border: 1px solid #FADBD8;
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+
+/* ==========================================================================
+   9. RESULTS PANEL
+   ========================================================================== */
+
+.result-card { min-height: 320px; }
+
+/* Waiting state */
+.waiting-state {
+  padding: 52px 24px;
+  text-align: center;
+  color: var(--ink-faint);
+}
+
+.waiting-icon {
+  width: 56px;
+  height: 56px;
+  background: var(--blue-light);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.waiting-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.waiting-sub {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Result header (probability + bar) */
+.result-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.result-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+/* Risk badge (coloured pill) */
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.risk-badge.low      { background: var(--green-soft); color: var(--green-text); }
+.risk-badge.moderate { background: var(--yellow-pale); color: var(--yellow-text); }
+.risk-badge.high     { background: var(--red-soft);   color: var(--red-text); }
+
+.result-time {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+/* Big probability number */
+.probability-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 46px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -3px;
+  line-height: 1;
+}
+
+.probability-number::after {
+  content: '%';
+  font-size: 22px;
+  color: var(--ink-muted);
+  letter-spacing: -1px;
+}
+
+.probability-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+/* Progress bar */
+.prob-track {
+  height: 7px;
+  background: var(--blue-light);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.prob-fill {
+  height: 100%;
+  border-radius: 99px;
+  width: 0%;
+  transition: width 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.prob-fill.low      { background: #27AE60; }
+.prob-fill.moderate { background: var(--yellow-main); }
+.prob-fill.high     { background: #E74C3C; }
+
+/* Zone labels below the bar */
+.zone-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.zone-row span {
+  font-size: 9px;
+  color: var(--ink-faint);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+/* Clinical advice box */
+.advice-box {
+  margin: 14px 20px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  line-height: 1.6;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+}
+
+.advice-box.low {
+  background: var(--green-soft);
+  color: var(--green-text);
+  border-left-color: #27AE60;
+}
+
+.advice-box.moderate {
+  background: var(--yellow-pale);
+  color: var(--yellow-text);
+  border-left-color: var(--yellow-main);
+}
+
+.advice-box.high {
+  background: var(--red-soft);
+  color: var(--red-text);
+  border-left-color: #E74C3C;
+}
+
+/* Model breakdown bars */
+.breakdown-section,
+.flags-section {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.breakdown-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 12px;
+}
+
+.model-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.model-name {
+  font-size: 11px;
+  color: var(--ink-muted);
+  width: 112px;
+  flex-shrink: 0;
+}
+
+.model-track {
+  flex: 1;
+  height: 5px;
+  background: var(--blue-light);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.model-bar {
+  height: 100%;
+  background: var(--blue-mid);
+  border-radius: 99px;
+  transition: width 0.55s ease;
+}
+
+.model-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--ink);
+  width: 38px;
+  text-align: right;
+}
+
+/* Risk flag chips */
+.flags-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.flag-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.flag-chip.active   { background: var(--red-soft);  color: var(--red-text); }
+.flag-chip.inactive { background: var(--surface);    color: var(--ink-faint); }
+
+.flag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.flag-chip.active   .flag-dot { background: #E74C3C; }
+.flag-chip.inactive .flag-dot { background: #B0BACA; }
+
+.result-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.result-footer .btn-clear { margin-top: 0; }
+
+
+/* ==========================================================================
+   10. HISTORY PAGE
+   ========================================================================== */
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: var(--space-lg);
+}
+
+.stat-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 6px;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.history-table thead {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.history-table th {
+  padding: 11px 16px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.history-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.history-table tbody tr:last-child td { border-bottom: none; }
+
+.history-table tbody tr:hover { background: var(--blue-pale); }
+
+
+/* ==========================================================================
+   11. RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .result-column {
+    position: static;
+    order: -1;    /* Show result panel above the form on mobile */
+  }
+
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .page { padding: 20px 14px 60px; }
+  .topbar { padding: 0 var(--space-md); }
+  .topbar-badge { display: none; }
+  .form-grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .stats-row   { grid-template-columns: 1fr 1fr; }
+}
+
+/* ==========================================================================
+   12. DEV EDGE TECHNOLOGIES FOOTER
+   ========================================================================== */
+.det-footer {
+  margin-top: 48px;
+  padding: 30px var(--space-lg);
+  border-top: 1px solid var(--border);
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 6px 20px rgba(13, 27, 62, 0.03);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.det-footer-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.det-logo {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  transition: transform var(--trans-mid);
+}
+
+.det-logo:hover {
+  transform: scale(1.05);
+}
+
+.det-footer-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.det-social-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.det-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--trans-fast);
+  border: 1px solid var(--border);
+}
+
+.det-social-link svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.det-social-link.youtube {
+  color: #FF0000;
+  background: #FFF0F0;
+  border-color: #FFC5C5;
+}
+.det-social-link.youtube:hover {
+  background: #FF0000;
+  color: white;
+  border-color: #FF0000;
+  box-shadow: 0 3px 10px rgba(255, 0, 0, 0.2);
+}
+
+.det-social-link.linkedin {
+  color: #0A66C2;
+  background: #EDF5FD;
+  border-color: #B8D6F4;
+}
+.det-social-link.linkedin:hover {
+  background: #0A66C2;
+  color: white;
+  border-color: #0A66C2;
+  box-shadow: 0 3px 10px rgba(10, 102, 194, 0.2);
+}
+
+.det-social-link.whatsapp {
+  color: #25D366;
+  background: #EDFAF2;
+  border-color: #B5EAD1;
+}
+.det-social-link.whatsapp:hover {
+  background: #25D366;
+  color: white;
+  border-color: #25D366;
+  box-shadow: 0 3px 10px rgba(37, 211, 102, 0.2);
+}
+
+.det-disclaimer {
+  font-size: 11px;
+  color: var(--ink-faint);
+  max-width: 600px;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+
+@media print {
+  .det-footer {
+    display: none !important;
+  }
+}
+

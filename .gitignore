@@ -1,0 +1,32 @@
+# Python virtual environments
+gdm_env/
+.venv/
+venv/
+env/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build, distribution, and obfuscation artifacts
+build/
+dist/
+dist_obf/
+.pyarmor/
+*.patched.spec
+
+# Local databases and logs
+patients.db
+*.db-journal
+pyarmor.bug.log
+*.log
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+
+models/*.pkl
